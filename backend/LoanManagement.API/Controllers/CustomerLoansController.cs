@@ -83,7 +83,8 @@ public class CustomerLoansController : ControllerBase
         return Ok(schedules);
     }
 
-    // Make EMI Payment (Demo)
+
+    // Initiate EMI Payment
     [HttpPost("payments")]
     public async Task<IActionResult> MakePayment(
         CreatePaymentRequest request,
@@ -110,46 +111,54 @@ public class CustomerLoansController : ControllerBase
         if (amount <= 0)
             return BadRequest(new { message = "No outstanding amount." });
 
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync(cancellationToken);
+        // Prevent duplicate pending payment requests
+        var pendingPaymentExists = await _context.Payments
+            .AnyAsync(
+                p => p.ScheduleId == schedule.ScheduleId &&
+                     p.PaymentStatus == "PendingVerification",
+                cancellationToken);
 
-        try
+        if (pendingPaymentExists)
         {
-            var payment = new Payment
+            return BadRequest(new
             {
-                ScheduleId = schedule.ScheduleId,
-                TransactionReference = "PAY-" +
-                    Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
-                Amount = amount,
-                PaymentMethod = request.PaymentMethod,
-                PaymentStatus = "Successful",
-                PaymentDate = DateTime.UtcNow,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _context.Payments.Add(payment);
-
-            schedule.PaidAmount += amount;
-            schedule.PaymentStatus = "Paid";
-
-            await _context.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-
-            return Ok(new
-            {
-                message = "EMI payment successful.",
-                paymentId = payment.PaymentId,
-                transactionReference = payment.TransactionReference,
-                amountPaid = payment.Amount,
-                paymentStatus = payment.PaymentStatus
+                message = "A payment is already waiting for business verification."
             });
         }
-        catch
+
+        var payment = new Payment
         {
-            await transaction.RollbackAsync(cancellationToken);
-            throw;
-        }
+            ScheduleId = schedule.ScheduleId,
+
+            TransactionReference = "PAY-" +
+                Guid.NewGuid().ToString("N")[..12].ToUpperInvariant(),
+
+            Amount = amount,
+            PaymentMethod = request.PaymentMethod,
+            PaymentStatus = "PendingVerification",
+            PaymentDate = DateTime.UtcNow,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.Payments.Add(payment);
+
+        // Important:
+        // Do not update PaidAmount or PaymentStatus here.
+        // Business will update EMI after confirming receipt.
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return Ok(new
+        {
+            message = "Payment initiated successfully. Waiting for business verification.",
+            paymentId = payment.PaymentId,
+            transactionReference = payment.TransactionReference,
+            amount = payment.Amount,
+            paymentStatus = payment.PaymentStatus,
+            emiStatus = schedule.PaymentStatus
+        });
     }
+
 
     [HttpGet("payments")]
     public async Task<IActionResult> GetPaymentHistory()

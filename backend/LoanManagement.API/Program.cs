@@ -12,6 +12,18 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 // Register controllers
 builder.Services.AddControllers();
 
@@ -98,11 +110,15 @@ var app = builder.Build();
 //{
 //    app.MapOpenApi();
 //}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// Apply CORS before authentication and HTTPS redirection
+app.UseCors("AllowAngular");
 
 app.UseHttpsRedirection();
 
@@ -110,6 +126,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
 
 // Database health check
 app.MapGet("/api/health/database", async (ApplicationDbContext db) =>

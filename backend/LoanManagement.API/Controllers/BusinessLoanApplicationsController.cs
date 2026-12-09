@@ -22,6 +22,7 @@ public class BusinessLoanApplicationsController : ControllerBase
         _context = context;
     }
 
+
     [HttpGet]
     public async Task<IActionResult> GetApplications(
         CancellationToken cancellationToken)
@@ -43,12 +44,21 @@ public class BusinessLoanApplicationsController : ControllerBase
                 a.RequestedTenureMonths,
                 a.ApplicationStatus,
                 a.AppliedAt,
-                a.Remarks
+                a.Remarks,
+
+                LoanId = _context.Loans
+                    .Where(l => l.ApplicationId == a.ApplicationId)
+                    .Select(l => (int?)l.LoanId)
+                    .FirstOrDefault(),
+
+                HasLoan = _context.Loans
+                    .Any(l => l.ApplicationId == a.ApplicationId)
             })
             .ToListAsync(cancellationToken);
 
         return Ok(applications);
     }
+
 
     [HttpPut("{id:int}/review")]
     public async Task<IActionResult> ReviewApplication(
