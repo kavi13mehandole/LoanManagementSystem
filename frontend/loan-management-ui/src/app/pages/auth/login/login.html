@@ -1,0 +1,56 @@
+
+<div class="login-container">
+  <div class="login-card">
+
+    <div class="text-center mb-4">
+      <h2 class="brand-name">Loan Management</h2>
+      <p class="text-muted">Welcome back! Please login.</p>
+    </div>
+
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input
+          type="email"
+          class="form-control"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+          email>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input
+          type="password"
+          class="form-control"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          required>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100"
+        [disabled]="isLoading || loginForm.invalid">
+
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+
+      </button>
+
+    </form>
+
+    <div class="text-center mt-4">
+      <span>Don't have an account?</span>
+      <a routerLink="/register" class="register-link"> Register</a>
+    </div>
+
+  </div>
+</div>

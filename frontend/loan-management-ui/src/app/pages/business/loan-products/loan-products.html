@@ -1,0 +1,213 @@
+
+<div class="container-fluid p-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Loan Products</h2>
+      <p class="text-muted mb-0">Manage your loan products</p>
+    </div>
+
+    <button class="btn btn-outline-secondary"
+            type="button"
+            (click)="resetForm()">
+      <i class="bi bi-arrow-left"></i> Clear Form
+    </button>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+      <h5 class="mb-0 fw-bold">
+        {{ isEditMode ? 'Edit Loan Product' : 'Add New Loan Product' }}
+      </h5>
+    </div>
+
+    <div class="card-body">
+      <form #productForm="ngForm" (ngSubmit)="saveProduct()">
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+            <label class="form-label">Product Name</label>
+            <input type="text"
+                   class="form-control"
+                   name="productName"
+                   [(ngModel)]="form.productName"
+                   maxlength="200"
+                   required
+                   placeholder="Enter product name">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Minimum Loan Amount</label>
+            <input type="number"
+                   class="form-control"
+                   name="minLoanAmount"
+                   [(ngModel)]="form.minLoanAmount"
+                   min="0.01"
+                   step="0.01"
+                   required>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Maximum Loan Amount</label>
+            <input type="number"
+                   class="form-control"
+                   name="maxLoanAmount"
+                   [(ngModel)]="form.maxLoanAmount"
+                   min="0.01"
+                   step="0.01"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Annual Interest Rate (%)</label>
+            <input type="number"
+                   class="form-control"
+                   name="annualInterestRate"
+                   [(ngModel)]="form.annualInterestRate"
+                   min="0"
+                   max="100"
+                   step="0.01"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Minimum Tenure (Months)</label>
+            <input type="number"
+                   class="form-control"
+                   name="minTenureMonths"
+                   [(ngModel)]="form.minTenureMonths"
+                   min="1"
+                   max="600"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Maximum Tenure (Months)</label>
+            <input type="number"
+                   class="form-control"
+                   name="maxTenureMonths"
+                   [(ngModel)]="form.maxTenureMonths"
+                   min="1"
+                   max="600"
+                   required>
+          </div>
+
+        </div>
+
+        <div class="mt-4">
+          <button type="submit"
+                  class="btn btn-primary px-4"
+                  [disabled]="productForm.invalid || isSaving">
+            <span *ngIf="isSaving"
+                  class="spinner-border spinner-border-sm me-2"></span>
+
+            {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Product' : 'Create Product') }}
+          </button>
+
+          <button type="button"
+                  class="btn btn-secondary ms-2"
+                  (click)="resetForm()">
+            Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Products List -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+      <h5 class="mb-0 fw-bold">My Loan Products</h5>
+    </div>
+
+    <div class="card-body">
+
+      <div *ngIf="isLoading" class="text-center py-4">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2 text-muted">Loading products...</p>
+      </div>
+
+      <div *ngIf="!isLoading && products.length === 0"
+           class="text-center py-4 text-muted">
+        No loan products found. Create your first product above.
+      </div>
+
+      <div class="table-responsive"
+           *ngIf="!isLoading && products.length > 0">
+
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Product Name</th>
+              <th>Loan Amount Range</th>
+              <th>Interest Rate</th>
+              <th>Tenure Range</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let product of products">
+
+              <td class="fw-semibold">
+                {{ product.productName }}
+              </td>
+
+              <td>
+                {{ product.minLoanAmount | currency:'INR':'symbol':'1.0-2' }}
+                -
+                {{ product.maxLoanAmount | currency:'INR':'symbol':'1.0-2' }}
+              </td>
+
+              <td>{{ product.annualInterestRate }}%</td>
+
+              <td>
+                {{ product.minTenureMonths }} -
+                {{ product.maxTenureMonths }} months
+              </td>
+
+              <td>
+                <span class="badge"
+                      [ngClass]="product.isActive ? 'bg-success' : 'bg-secondary'">
+                  {{ product.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+
+              <td>
+                <button class="btn btn-sm btn-outline-primary me-2"
+                        type="button"
+                        [disabled]="!product.isActive"
+                        (click)="editProduct(product)">
+                  <i class="bi bi-pencil"></i> Edit
+                </button>
+
+                <button class="btn btn-sm btn-outline-danger"
+                        type="button"
+                        [disabled]="!product.isActive"
+                        (click)="deactivateProduct(product)">
+                  <i class="bi bi-x-circle"></i> Deactivate
+                </button>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,431 @@
+<div class="dashboard">
+
+  <nav class="navbar navbar-dark bg-primary px-4">
+    <span class="navbar-brand fw-bold">
+      Loan Management
+    </span>
+
+    <button class="btn btn-light btn-sm" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+  </nav>
+
+  <div class="container-fluid p-4">
+
+    <div class="mb-4">
+      <h2 class="fw-bold">Customer Dashboard</h2>
+      <p class="text-muted">Welcome to your loan account.</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <h6>Available Products</h6>
+          <h2>{{ products.length }}</h2>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <h6>Applications</h6>
+          <h2>{{ applications.length }}</h2>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <h6>My Loans</h6>
+          <h2>{{ loans.length }}</h2>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <h6>Total Payments</h6>
+          <h2>{{ payments.length }}</h2>
+        </div>
+      </div>
+
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-warning">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="isLoading" class="text-center p-4">
+      Loading dashboard...
+    </div>
+
+    <div class="row g-4" *ngIf="!isLoading">
+
+      <!-- Loan Products -->
+      <div class="col-lg-6">
+        <div class="content-card">
+          <h5>Available Loan Products</h5>
+
+          <div *ngIf="products.length === 0" class="text-muted mt-3">
+            No loan products available.
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Business</th>
+                  <th>Amount Range</th>
+                  <th>Interest</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let p of products">
+                  <td>{{ p.productName }}</td>
+                  <td>{{ p.businessName }}</td>
+                  <td>
+                    {{ p.minLoanAmount | currency:'INR' }}
+                    -
+                    {{ p.maxLoanAmount | currency:'INR' }}
+                  </td>
+                  <td>{{ p.annualInterestRate }}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications -->
+      <div class="col-lg-6">
+        <div class="content-card">
+          <h5>My Loan Applications</h5>
+
+          <div *ngIf="applications.length === 0" class="text-muted mt-3">
+            No applications found.
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Amount</th>
+                  <th>Tenure</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let a of applications">
+                  <td>{{ a.productName }}</td>
+                  <td>{{ a.requestedAmount | currency:'INR' }}</td>
+                  <td>{{ a.requestedTenureMonths }} Months</td>
+                  <td>
+                    <span class="badge bg-info">
+                      {{ a.status }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loans -->
+      <div class="col-lg-6">
+        <div class="content-card">
+          <h5>My Active Loans</h5>
+
+          <div *ngIf="loans.length === 0" class="text-muted mt-3">
+            No loans found.
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Loan Number</th>
+                  <th>Amount</th>
+                  <th>Tenure</th>
+                  <th>Status</th>
+                  <th>EMI Schedule</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let l of loans">
+                  <td>{{ l.loanNumber }}</td>
+
+                  <td>{{ l.approvedAmount | currency:'INR' }}</td>
+
+                  <td>{{ l.tenureMonths }} Months</td>
+
+                  <td>{{ l.loanStatus }}</td>
+
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary" (click)="openScheduleModal(l)">
+                      <i class="bi bi-calendar-check me-1"></i>
+                      View EMI Schedule
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment History -->
+      <div class="col-lg-6">
+        <div class="content-card">
+          <h5>Payment History</h5>
+
+          <div *ngIf="payments.length === 0" class="text-muted mt-3">
+            No payments found.
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let p of payments">
+                  <td>{{ p.transactionReference }}</td>
+                  <td>{{ p.amount | currency:'INR' }}</td>
+                  <td>{{ p.paymentMethod }}</td>
+                  <td>
+                    <span class="badge bg-success">
+                      {{ p.paymentStatus }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Apply For Loan -->
+      <div class="content-card mb-4">
+
+        <h5 class="fw-bold mb-3">
+          <i class="bi bi-file-earmark-text me-2"></i>
+          Apply For Loan
+        </h5>
+
+        <div *ngIf="successMessage" class="alert alert-success">
+          {{ successMessage }}
+        </div>
+
+        <div *ngIf="errorMessage" class="alert alert-danger">
+          {{ errorMessage }}
+        </div>
+
+        <form (ngSubmit)="applyForLoan()" #loanForm="ngForm">
+
+          <div class="row g-3">
+
+            <!-- Select Product -->
+            <div class="col-md-4">
+              <label class="form-label">Select Loan Product</label>
+
+              <select class="form-select" name="selectedProductId" [(ngModel)]="selectedProductId" required>
+
+                <option [ngValue]="null">Select Product</option>
+
+                <option *ngFor="let p of products" [ngValue]="p.loanProductId">
+                  {{ p.productName }} - {{ p.businessName }}
+                </option>
+
+              </select>
+            </div>
+
+            <!-- Loan Amount -->
+            <div class="col-md-4">
+              <label class="form-label">Requested Loan Amount</label>
+
+              <input type="number" class="form-control" name="requestedAmount" [(ngModel)]="requestedAmount"
+                [min]="selectedProduct?.minLoanAmount ?? 0.01" [max]="selectedProduct?.maxLoanAmount ?? 999999999"
+                step="0.01" required placeholder="Enter loan amount">
+
+              <small class="text-muted" *ngIf="selectedProduct">
+                Range:
+                {{ selectedProduct.minLoanAmount | currency:'INR' }}
+                -
+                {{ selectedProduct.maxLoanAmount | currency:'INR' }}
+              </small>
+            </div>
+
+            <!-- Tenure -->
+            <div class="col-md-4">
+              <label class="form-label">Requested Tenure (Months)</label>
+
+              <input type="number" class="form-control" name="requestedTenureMonths" [(ngModel)]="requestedTenureMonths"
+                [min]="selectedProduct?.minTenureMonths ?? 1" [max]="selectedProduct?.maxTenureMonths ?? 600" step="1"
+                required placeholder="Enter tenure">
+
+              <small class="text-muted" *ngIf="selectedProduct">
+                Range:
+                {{ selectedProduct.minTenureMonths }} -
+                {{ selectedProduct.maxTenureMonths }} months
+              </small>
+            </div>
+
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary px-4"
+              [disabled]="loanForm.invalid || isSubmitting || !selectedProduct">
+
+              <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2">
+              </span>
+
+              {{ isSubmitting ? 'Submitting...' : 'Submit Loan Application' }}
+
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+    <div class="text-end mt-3">
+      <button class="btn btn-outline-primary" (click)="loadDashboard()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+  </div>
+
+  <!-- EMI Schedule Dialog -->
+  <div *ngIf="selectedLoan" class="emi-modal-backdrop" (click)="closeScheduleModal()">
+
+    <div class="emi-modal" (click)="$event.stopPropagation()">
+
+      <!-- Modal Header -->
+      <div class="emi-modal-header">
+        <div>
+          <h5 class="mb-1 fw-bold">EMI Schedule</h5>
+
+          <small class="text-muted">
+            Loan Number: {{ selectedLoan.loanNumber }}
+          </small>
+        </div>
+
+        <button type="button" class="btn-close" (click)="closeScheduleModal()">
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="emi-modal-body">
+
+        <div *ngIf="isScheduleLoading" class="text-center p-5">
+          <div class="spinner-border text-primary"></div>
+          <p class="text-muted mt-2">Loading EMI schedule...</p>
+        </div>
+
+        <div *ngIf="scheduleError" class="alert alert-danger">
+          {{ scheduleError }}
+        </div>
+
+        <div *ngIf="!isScheduleLoading && !scheduleError && schedules.length === 0" class="text-center text-muted p-4">
+          No EMI schedules found.
+        </div>
+
+        <div *ngIf="!isScheduleLoading && schedules.length > 0" class="table-responsive">
+
+          <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-light">
+              <tr>
+                <th>EMI No.</th>
+                <th>Due Date</th>
+                <th>Principal</th>
+                <th>Interest</th>
+                <th>EMI Amount</th>
+                <th>Paid Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let s of schedules">
+
+                <td>{{ s.installmentNumber }}</td>
+
+                <td>{{ s.dueDate | date:'dd MMM yyyy' }}</td>
+
+                <td>{{ s.principalAmount | currency:'INR' }}</td>
+
+                <td>{{ s.interestAmount | currency:'INR' }}</td>
+
+                <td class="fw-semibold">
+                  {{ s.emiAmount | currency:'INR' }}
+                </td>
+
+                <td>
+                  {{ s.paidAmount | currency:'INR' }}
+                </td>
+
+                <td>
+                  <span class="badge" [ngClass]="s.paymentStatus === 'Paid'
+                    ? 'bg-success'
+                    : 'bg-warning text-dark'">
+
+                    {{ s.paymentStatus }}
+
+                  </span>
+                </td>
+
+                <td>
+
+                  <!-- Already Paid -->
+                  <span *ngIf="s.paymentStatus === 'Paid'" class="badge bg-success">
+                    Paid
+                  </span>
+
+                  <!-- Waiting for Business Verification -->
+                  <span *ngIf="s.paymentStatus !== 'Paid' && hasPendingPayment(s)" class="badge bg-warning text-dark">
+                    Waiting for Verification
+                  </span>
+
+                  <!-- Payment Not Initiated -->
+                  <button *ngIf="s.paymentStatus !== 'Paid' && !hasPendingPayment(s)" class="btn btn-sm btn-primary"
+                    [disabled]="isPaymentSubmitting" (click)="initiatePayment(s)">
+
+                    {{ isPaymentSubmitting ? 'Processing...' : 'Pay EMI' }}
+
+                  </button>
+
+                </td>
+              </tr>
+            </tbody>
+
+          </table>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="emi-modal-footer">
+        <button class="btn btn-secondary" (click)="closeScheduleModal()">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

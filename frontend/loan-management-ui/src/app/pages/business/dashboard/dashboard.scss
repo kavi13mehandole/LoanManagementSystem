@@ -1,0 +1,52 @@
+
+.dashboard {
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+.stat-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  height: 100%;
+  border-left: 4px solid #4338ca;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card h6 {
+  color: #777;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.stat-card h2 {
+  color: #4338ca;
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.content-card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.content-card h5 {
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.table {
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.table th {
+  white-space: nowrap;
+  color: #666;
+}
+.ml-2{
+  margin-left: 8px;
+}

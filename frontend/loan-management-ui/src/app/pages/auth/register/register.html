@@ -1,0 +1,123 @@
+
+<div class="register-container">
+  <div class="register-card">
+
+    <div class="text-center mb-4">
+      <h2 class="brand-name">Create Account</h2>
+      <p class="text-muted">Join Loan Management System</p>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label fw-semibold">Register As</label>
+
+      <div class="btn-group w-100">
+        <button type="button"
+          class="btn"
+          [class.btn-primary]="userType === 'Customer'"
+          [class.btn-outline-primary]="userType !== 'Customer'"
+          (click)="userType = 'Customer'">
+          Customer
+        </button>
+
+        <button type="button"
+          class="btn"
+          [class.btn-primary]="userType === 'Business'"
+          [class.btn-outline-primary]="userType !== 'Business'"
+          (click)="userType = 'Business'">
+          Business
+        </button>
+      </div>
+    </div>
+
+    <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+
+      <div *ngIf="userType === 'Business'" class="mb-3">
+        <label class="form-label">Business Name</label>
+        <input class="form-control"
+          name="businessName"
+          [(ngModel)]="businessName"
+          placeholder="Enter business name"
+          required>
+      </div>
+
+      <div *ngIf="userType === 'Customer'">
+        <div class="mb-3">
+          <label class="form-label">First Name</label>
+          <input class="form-control"
+            name="firstName"
+            [(ngModel)]="firstName"
+            placeholder="Enter first name"
+            required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Last Name</label>
+          <input class="form-control"
+            name="lastName"
+            [(ngModel)]="lastName"
+            placeholder="Enter last name"
+            required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter email"
+          required email>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter password"
+          required minlength="6">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Phone Number</label>
+        <input class="form-control"
+          name="phoneNumber"
+          [(ngModel)]="phoneNumber"
+          placeholder="Enter phone number"
+          required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Address</label>
+        <textarea class="form-control"
+          name="address"
+          [(ngModel)]="address"
+          placeholder="Enter address"
+          rows="2"
+          required></textarea>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <button type="submit"
+        class="btn btn-primary w-100"
+        [disabled]="isLoading || registerForm.invalid">
+
+        {{ isLoading ? 'Registering...' : 'Create Account' }}
+      </button>
+
+    </form>
+
+    <div class="text-center mt-4">
+      Already have an account?
+      <a routerLink="/login" class="login-link"> Login</a>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,507 @@
+<div class="dashboard">
+
+  <nav class="navbar navbar-dark bg-primary px-4">
+    <span class="navbar-brand fw-bold">
+      Loan Management - Business
+    </span>
+
+    <button class="btn btn-light btn-sm" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+  </nav>
+
+  <div class="container-fluid p-4">
+
+    <div class="mb-4">
+      <h2 class="fw-bold">
+        Welcome, {{ summary?.businessName || 'Business' }}
+      </h2>
+      <p class="text-muted">Business Dashboard Overview</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-warning">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="alert alert-success">
+      {{ successMessage }}
+    </div>
+
+    <div *ngIf="isLoading" class="text-center p-4">
+      Loading dashboard...
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+
+      <!-- Menu Buttons -->
+      <div class="text-end mt-3 mb-4">
+
+        <a routerLink="/business/loan-products" class="btn btn-primary">
+          <i class="bi bi-box-seam me-2"></i>
+          Manage Loan Products
+        </a>
+
+        <button class="btn btn-outline-primary ms-2" (click)="loadDashboard()">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="row g-3 mb-4">
+
+        <div class="col-md-4 col-xl-2">
+          <div class="stat-card">
+            <h6>Total Customers</h6>
+            <h2>{{ summary?.totalCustomers ?? 0 }}</h2>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+          <div class="stat-card">
+            <h6>Applications</h6>
+            <h2>{{ summary?.totalApplications ?? 0 }}</h2>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+          <div class="stat-card">
+            <h6>Total Loans</h6>
+            <h2>{{ summary?.totalLoans ?? 0 }}</h2>
+          </div>
+        </div>
+
+        <div class="col-md-4 col-xl-2">
+          <div class="stat-card">
+            <h6>Active Loans</h6>
+            <h2>{{ summary?.activeLoans ?? 0 }}</h2>
+          </div>
+        </div>
+
+        <div class="col-md-8 col-xl-4">
+          <div class="stat-card">
+            <h6>Total Disbursed Amount</h6>
+            <h2>
+              {{ summary?.totalDisbursedAmount ?? 0 | currency:'INR' }}
+            </h2>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Loan Applications Section -->
+      <div class="content-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Loan Applications</h5>
+
+          <span class="badge bg-warning text-dark">
+            {{ applications.length }} Applications
+          </span>
+        </div>
+
+        <div *ngIf="applications.length === 0" class="text-muted">
+          No loan applications found.
+        </div>
+
+        <div class="table-responsive" *ngIf="applications.length > 0">
+
+          <table class="table table-hover align-middle">
+
+            <thead>
+              <tr>
+                <th>Application ID</th>
+                <th>Customer</th>
+                <th>Loan Product</th>
+                <th>Requested Amount</th>
+                <th>Tenure</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let application of applications">
+
+                <td>{{ application.applicationId }}</td>
+
+                <td>{{ application.customerName }}</td>
+
+                <td>{{ application.productName }}</td>
+
+                <td>
+                  {{ application.requestedAmount | currency:'INR' }}
+                </td>
+
+                <td>
+                  {{ application.requestedTenureMonths }} Months
+                </td>
+
+                <td>
+                  {{ application.appliedAt | date:'dd-MM-yyyy' }}
+                </td>
+
+                <td>
+
+                  <span class="badge" [ngClass]="{
+                      'bg-warning text-dark': application.applicationStatus === 'Pending',
+                      'bg-success': application.applicationStatus === 'Approved',
+                      'bg-danger': application.applicationStatus === 'Rejected'
+                    }">
+
+                    {{ application.applicationStatus }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <!-- Pending Application -->
+                  <ng-container *ngIf="application.applicationStatus === 'Pending'">
+
+                    <button class="btn btn-success btn-sm me-1" [disabled]="processingApplicationId !== null"
+                      (click)="reviewApplication(application, 'Approved')">
+
+                      <span *ngIf="processingApplicationId === application.applicationId">
+                        Processing...
+                      </span>
+
+                      <span *ngIf="processingApplicationId !== application.applicationId">
+                        Approve
+                      </span>
+
+                    </button>
+
+                    <button class="btn btn-danger btn-sm" [disabled]="processingApplicationId !== null"
+                      (click)="reviewApplication(application, 'Rejected')">
+
+                      Reject
+
+                    </button>
+
+                  </ng-container>
+
+                  <!-- Approved Application -->
+                  <!-- Approved but Loan Not Created -->
+                  <button *ngIf="application.applicationStatus === 'Approved'
+         && !application.hasLoan" class="btn btn-primary btn-sm" [disabled]="processingApplicationId !== null"
+                    (click)="createLoan(application)">
+
+                    Create Loan
+
+                  </button>
+
+                  <!-- Loan Already Created -->
+                  <span *ngIf="application.hasLoan" class="badge bg-success">
+
+                    Loan Created
+
+                  </span>
+                  <!-- Rejected Application -->
+                  <span *ngIf="application.applicationStatus === 'Rejected'" class="text-muted">
+                    No Action
+                  </span>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <!-- Business Loans -->
+      <div class="content-card mb-4">
+
+        <h5>My Business Loans</h5>
+
+        <div *ngIf="loans.length === 0" class="text-muted">
+          No loans found.
+        </div>
+
+        <div class="table-responsive" *ngIf="loans.length > 0">
+
+          <table class="table table-hover">
+
+            <thead>
+              <tr>
+                <th>Loan Number</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Approved Amount</th>
+                <th>Interest</th>
+                <th>Tenure</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let loan of loans">
+
+                <td>{{ loan.loanNumber }}</td>
+                <td>{{ loan.customerName }}</td>
+                <td>{{ loan.productName }}</td>
+                <td>{{ loan.approvedAmount | currency:'INR' }}</td>
+                <td>{{ loan.annualInterestRate }}%</td>
+                <td>{{ loan.tenureMonths }} Months</td>
+
+                <td>
+                  <span class="badge bg-success">
+                    {{ loan.loanStatus }}
+                  </span>
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <!-- Customers -->
+      <div class="content-card mb-4">
+
+        <h5>My Customers</h5>
+
+        <div *ngIf="customers.length === 0" class="text-muted">
+          No customers found.
+        </div>
+
+        <div class="table-responsive" *ngIf="customers.length > 0">
+
+          <table class="table table-hover">
+
+            <thead>
+              <tr>
+                <th>Customer ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let customer of customers">
+
+                <td>{{ customer.customerId }}</td>
+                <td>{{ customer.customerName }}</td>
+                <td>{{ customer.customerEmail }}</td>
+                <td>{{ customer.phoneNumber }}</td>
+                <td>{{ customer.address }}</td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <!-- Loan Products Section -->
+      <div class="card shadow-sm mt-4">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+          <h5 class="mb-0 fw-bold">My Loan Products</h5>
+
+          <a routerLink="/business/loan-products" class="btn btn-primary btn-sm">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Manage Products
+
+          </a>
+
+        </div>
+
+        <div class="card-body">
+
+          <div *ngIf="loanProducts.length === 0" class="text-center text-muted py-3">
+
+            No loan products available.
+
+          </div>
+
+          <div class="table-responsive" *ngIf="loanProducts.length > 0">
+
+            <table class="table table-hover align-middle">
+
+              <thead class="table-light">
+
+                <tr>
+                  <th>Product Name</th>
+                  <th>Minimum Amount</th>
+                  <th>Maximum Amount</th>
+                  <th>Interest Rate</th>
+                  <th>Tenure</th>
+                  <th>Status</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let product of loanProducts">
+
+                  <td class="fw-semibold">
+                    {{ product.productName }}
+                  </td>
+
+                  <td>
+                    {{ product.minLoanAmount | currency:'INR':'symbol':'1.0-2' }}
+                  </td>
+
+                  <td>
+                    {{ product.maxLoanAmount | currency:'INR':'symbol':'1.0-2' }}
+                  </td>
+
+                  <td>{{ product.annualInterestRate }}%</td>
+
+                  <td>
+                    {{ product.minTenureMonths }} -
+                    {{ product.maxTenureMonths }} months
+                  </td>
+
+                  <td>
+
+                    <span class="badge" [ngClass]="product.isActive ? 'bg-success' : 'bg-secondary'">
+
+                      {{ product.isActive ? 'Active' : 'Inactive' }}
+
+                    </span>
+
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- Pending Payment Verifications -->
+      <div class="content-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">
+            <i class="bi bi-cash-stack me-2"></i>
+            Pending Payment Verifications
+          </h5>
+
+          <span class="badge bg-warning text-dark">
+            {{ pendingPayments.length }} Pending Payments
+          </span>
+        </div>
+
+        <div *ngIf="pendingPayments.length === 0" class="text-muted">
+          No pending payments for verification.
+        </div>
+
+        <div class="table-responsive" *ngIf="pendingPayments.length > 0">
+
+          <table class="table table-hover align-middle">
+
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Loan Number</th>
+                <th>Product</th>
+                <th>EMI No.</th>
+                <th>Due Date</th>
+                <th>Transaction Reference</th>
+                <th>Amount</th>
+                <th>Payment Method</th>
+                <th>Payment Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let payment of pendingPayments">
+
+                <td>{{ payment.customerName }}</td>
+
+                <td>{{ payment.loanNumber }}</td>
+
+                <td>{{ payment.productName }}</td>
+
+                <td>{{ payment.installmentNumber }}</td>
+
+                <td>{{ payment.dueDate | date:'dd-MM-yyyy' }}</td>
+
+                <td>
+                  <span class="fw-semibold">
+                    {{ payment.transactionReference }}
+                  </span>
+                </td>
+
+                <td class="fw-semibold">
+                  {{ payment.amount | currency:'INR' }}
+                </td>
+
+                <td>{{ payment.paymentMethod }}</td>
+
+                <td>
+                  {{ payment.paymentDate | date:'dd-MM-yyyy hh:mm a' }}
+                </td>
+
+                <td>
+                  <div class="d-flex gap-1">
+
+                    <button class="btn btn-success btn-sm" [disabled]="processingPaymentId !== null"
+                      (click)="confirmPayment(payment)">
+
+                      <span *ngIf="processingPaymentId === payment.paymentId"
+                        class="spinner-border spinner-border-sm me-1">
+                      </span>
+
+                      Confirm
+
+                    </button>
+
+                    <button class="btn btn-danger btn-sm" [disabled]="processingPaymentId !== null"
+                      (click)="rejectPayment(payment)">
+
+                      Reject
+
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+</div>

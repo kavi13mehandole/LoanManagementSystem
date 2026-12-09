@@ -1,0 +1,39 @@
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #eef2ff, #f5f6fa);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 40px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.brand-name {
+  color: #4338ca;
+  font-weight: 700;
+}
+
+.form-control {
+  min-height: 46px;
+}
+
+.btn-primary {
+  min-height: 46px;
+  background: #4338ca;
+  border-color: #4338ca;
+}
+
+.register-link {
+  color: #4338ca;
+  font-weight: 600;
+  text-decoration: none;
+}
